@@ -1,0 +1,118 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Compass | 時間割</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="schedule">
+  <div class="app-shell">
+    <main class="main">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">CC</span>
+          <div>
+            <p>Campus Compass</p>
+            <small>履修と生活リズムをまとめて管理</small>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="ghost-button" id="resetDemo" type="button">データをリセット</button>
+        </div>
+      </header>
+
+      <section class="stack">
+        <div>
+          <p class="eyebrow">学生データ管理</p>
+          <h1>時間割</h1>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading schedule-heading">
+            <div>
+              <h2>時間割</h2>
+              <p>学年と学期を選んで、各曜日・時限の候補から科目を登録してください。</p>
+            </div>
+            <div class="schedule-controls" aria-label="時間割の対象">
+              <label class="term-selector">
+                <span>学年</span>
+                <select id="scheduleGrade">
+                  <option value="1">1年</option>
+                  <option value="2">2年</option>
+                  <option value="3">3年</option>
+                  <option value="4">4年</option>
+                  <option value="graduate">大学院</option>
+                </select>
+              </label>
+              <label class="term-selector">
+                <span>所属</span>
+                <select id="scheduleAffiliation">
+                  <option value="工学部">工学部</option>
+                </select>
+              </label>
+              <label class="term-selector">
+                <span>専攻</span>
+                <select id="scheduleMajor">
+                  <option value="知能情報工学科">知能情報工学科</option>
+                </select>
+              </label>
+              <label class="term-selector">
+                <span>学期</span>
+                <select id="scheduleSemester">
+                  <option value="first">前期</option>
+                  <option value="second">後期</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="syllabus-panel">
+            <div>
+              <h3>シラバスから選択</h3>
+              <p>選択中の所属・専攻・学期・曜日・時限に合う科目だけを候補に表示します。</p>
+            </div>
+            <div class="import-status" id="syllabusStatus">シラバスを読み込み中です。</div>
+          </div>
+
+          <div class="firebase-save-panel">
+            <div>
+              <h3>時間割をFirebaseに保存</h3>
+              <p>現在選択中の学年・学期・所属・専攻の時間割を、他の人が検索で参考にできる形で保存します。</p>
+            </div>
+            <button class="primary-button" id="saveSharedSchedule" type="button">Firebaseに保存</button>
+            <div class="import-status" id="firebaseSaveStatus">未保存</div>
+          </div>
+          <div class="firebase-save-panel schedule-delete-panel">
+            <div>
+              <h3>入力済み時間割を削除</h3>
+              <p>この端末に保存されている時間割を、学年・所属・専攻・学期ごとに選んで削除できます。</p>
+            </div>
+            <button class="ghost-button" id="openScheduleDelete" type="button">削除する時間割を選択</button>
+            <div class="import-status" id="scheduleDeleteStatus">削除する時間割を選んでください。</div>
+          </div>
+
+          <div class="timetable-wrap">
+            <div class="timetable-editor" id="timetable"></div>
+          </div>
+
+          <div class="special-course-editor" id="specialCourseEditor"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <a class="nav-button" data-page="home" href="index.html">ホーム</a>
+    <a class="nav-button" data-page="profile" href="profile.html">プロフィール</a>
+    <a class="nav-button" data-page="schedule" href="schedule.html">時間割</a>
+    <a class="nav-button" data-page="search" href="search.html">検索</a>
+    <a class="nav-button" data-page="ai" href="ai.html">AI</a>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="firebase-schedule.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,113 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Compass | プロフィール</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="profile">
+  <div class="app-shell">
+    <main class="main">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">CC</span>
+          <div>
+            <p>Campus Compass</p>
+            <small>履修と生活リズムをまとめて管理</small>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="ghost-button" id="resetProfile" type="button">プロフィール入力をリセット</button>
+          <button class="ghost-button" id="resetDemo" type="button">データをリセット</button>
+        </div>
+      </header>
+
+      <section class="stack">
+        <div>
+          <p class="eyebrow">学生データ管理</p>
+          <h1>プロフィール</h1>
+        </div>
+
+        <form class="panel form-grid" id="profileForm">
+          <div class="panel-heading wide">
+            <div>
+              <h2>プロフィールと生活リズム</h2>
+              <p>学年、所属、専攻、GPA、取得済み単位、生活リズムを保存します。</p>
+            </div>
+          </div>
+
+          <label>
+            名前
+            <input id="name" name="name" type="text" placeholder="例：山田 太郎" required>
+          </label>
+          <label>
+            学年
+            <select id="grade" name="grade" required>
+              <option value="">選択してください</option>
+              <option value="1st year">1年</option>
+              <option value="2nd year">2年</option>
+              <option value="3rd year">3年</option>
+              <option value="4th year">4年</option>
+              <option value="Graduate">大学院</option>
+            </select>
+          </label>
+          <label>
+            所属
+            <select id="faculty" name="faculty" required>
+              <option value="">読み込み中...</option>
+            </select>
+          </label>
+          <label>
+            専攻
+            <select id="department" name="department" required>
+              <option value="">読み込み中...</option>
+            </select>
+          </label>
+          <label>
+            取得済み単位数
+            <input id="credits" name="credits" type="number" min="0" max="200" step="1" required>
+          </label>
+          <label>
+            GPA
+            <input id="gpa" name="gpa" type="number" min="0" max="4" step="0.01" required>
+          </label>
+          <label>
+            平均睡眠時間
+            <input id="sleepHours" name="sleepHours" type="number" min="0" max="12" step="0.5" required>
+          </label>
+          <label>
+            アルバイト
+            <select id="partTime" name="partTime" required>
+              <option value="">選択してください</option>
+              <option value="Yes">あり</option>
+              <option value="No">なし</option>
+            </select>
+          </label>
+          <label class="wide">
+            メモ
+            <textarea id="memo" name="memo" rows="4" placeholder="例：課題が多くなりすぎないようにしたい。"></textarea>
+          </label>
+
+          <div class="form-actions wide">
+            <button class="primary-button" type="submit">プロフィールを保存</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <a class="nav-button" data-page="home" href="index.html">ホーム</a>
+    <a class="nav-button" data-page="profile" href="profile.html">プロフィール</a>
+    <a class="nav-button" data-page="schedule" href="schedule.html">時間割</a>
+    <a class="nav-button" data-page="search" href="search.html">検索</a>
+    <a class="nav-button" data-page="ai" href="ai.html">AI</a>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="firebase-schedule.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+

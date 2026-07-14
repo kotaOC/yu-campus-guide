@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Compass | ホーム</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home">
+  <div class="app-shell">
+    <main class="main">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">CC</span>
+          <div>
+            <p>Campus Compass</p>
+            <small>履修と生活リズムをまとめて管理</small>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="ghost-button" id="resetDemo" type="button">データをリセット</button>
+        </div>
+      </header>
+
+      <section class="stack">
+        <div>
+          <p class="eyebrow">学生データ管理</p>
+          <h1>ホーム</h1>
+        </div>
+
+        <div class="hero">
+          <div>
+            <p class="eyebrow">概要</p>
+            <h2>履修、生活リズム、成績、AI相談をひとつに</h2>
+            <p>プロフィール、時間割、学生検索、保存データを使ったAI相談をまとめて扱えるプロトタイプです。</p>
+          </div>
+          <div class="status-card">
+            <span id="profileStatus">未登録</span>
+            <strong id="welcomeName">プロフィールを登録してください</strong>
+            <small id="summaryText">プロフィール画面から始めてください。</small>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="metric-card">
+            <span>取得単位</span>
+            <strong id="creditMetric">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>GPA</span>
+            <strong id="gpaMetric">0.00</strong>
+          </article>
+          <article class="metric-card">
+            <span>睡眠</span>
+            <strong id="sleepMetric">0時間</strong>
+          </article>
+          <article class="metric-card">
+            <span>登録科目</span>
+            <strong id="classMetric">0</strong>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <h2>次にやること</h2>
+          </div>
+          <div class="task-list" id="taskList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <a class="nav-button" data-page="home" href="index.html">ホーム</a>
+    <a class="nav-button" data-page="profile" href="profile.html">プロフィール</a>
+    <a class="nav-button" data-page="schedule" href="schedule.html">時間割</a>
+    <a class="nav-button" data-page="search" href="search.html">検索</a>
+    <a class="nav-button" data-page="ai" href="ai.html">AI</a>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Compass | AI相談</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="ai">
+  <div class="app-shell">
+    <main class="main">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">CC</span>
+          <div>
+            <p>Campus Compass</p>
+            <small>履修と生活リズムをまとめて管理</small>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="ghost-button" id="resetDemo" type="button">データをリセット</button>
+        </div>
+      </header>
+
+      <section class="stack">
+        <div>
+          <p class="eyebrow">学生データ管理</p>
+          <h1>AI相談</h1>
+        </div>
+
+        <div class="panel ai-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>AI相談</h2>
+              <p>保存したプロフィールと時間割データをもとに、学習計画のヒントを表示します。</p>
+            </div>
+            <button class="ghost-button" id="resetAiChat" type="button">新しい相談</button>
+          </div>
+
+          <div class="chat-box" id="chatMessages" aria-live="polite">
+            <div class="chat-empty">プロフィールと時間割を保存して質問すると、ここに会話が表示されます。</div>
+          </div>
+
+          <form id="aiForm" class="ai-form">
+            <textarea id="question" rows="3" placeholder="例：GPAとアルバイトのバランスを取りながら、どんな時間割にすればいい？" required></textarea>
+            <button class="primary-button" type="submit">相談する</button>
+          </form>
+          <div class="ai-status" id="answerBox" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <a class="nav-button" data-page="home" href="index.html">ホーム</a>
+    <a class="nav-button" data-page="profile" href="profile.html">プロフィール</a>
+    <a class="nav-button" data-page="schedule" href="schedule.html">時間割</a>
+    <a class="nav-button" data-page="search" href="search.html">検索</a>
+    <a class="nav-button" data-page="ai" href="ai.html">AI</a>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@13.0.2/marked.min.js"></script>
+  <script type="module" src="firebase-schedule.js"></script>
+  <script src="gemini-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
