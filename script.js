@@ -726,6 +726,47 @@ async function setupProfileProgramSelectors() {
     populateProfileMajorSelect();
   });
 }
+
+function populateSearchMajorSelect() {
+  const facultySelect = document.querySelector("#filterAffiliation");
+  const departmentSelect = document.querySelector("#filterMajor");
+  if (!facultySelect || !departmentSelect) {
+    return;
+  }
+
+  const selectedFaculty = facultySelect.value;
+  const departments = [...new Set(syllabusCatalog
+    .filter((item) => !selectedFaculty || item.faculty === selectedFaculty)
+    .map((item) => item.department)
+    .filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "ja"));
+
+  departmentSelect.innerHTML = [
+    `<option value="">すべての専攻</option>`,
+    ...departments.map((department) => `<option value="${escapeHtml(department)}">${escapeHtml(department)}</option>`)
+  ].join("");
+  departmentSelect.disabled = departments.length === 0;
+}
+
+async function setupSearchProgramSelectors() {
+  const facultySelect = document.querySelector("#filterAffiliation");
+  const departmentSelect = document.querySelector("#filterMajor");
+  if (!facultySelect || !departmentSelect) {
+    return;
+  }
+
+  await loadSyllabusCatalog();
+  facultySelect.innerHTML = [
+    `<option value="">すべての所属</option>`,
+    ...availableAffiliations().map((faculty) => `<option value="${escapeHtml(faculty)}">${escapeHtml(faculty)}</option>`)
+  ].join("");
+  populateSearchMajorSelect();
+
+  facultySelect.addEventListener("change", () => {
+    populateSearchMajorSelect();
+  });
+}
+
 function classMatchesSchedule(
   item,
   grade = selectedGrade(),
@@ -4580,6 +4621,7 @@ if (initialGradeSelect) {
 async function initializeApp() {
   await setupProgramSelectors();
   await setupProfileProgramSelectors();
+  await setupSearchProgramSelectors();
   showProfileRequiredOverlay();
   renderHome();
   renderTimetableEditor();

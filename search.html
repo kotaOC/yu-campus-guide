@@ -45,8 +45,12 @@
               <option value="4th year">4年</option>
               <option value="Graduate">大学院</option>
             </select>
-            <input id="filterAffiliation" type="search" placeholder="所属">
-            <input id="filterMajor" type="search" placeholder="専攻">
+            <select id="filterAffiliation" aria-label="所属">
+              <option value="">所属を読み込み中...</option>
+            </select>
+            <select id="filterMajor" aria-label="専攻">
+              <option value="">専攻を読み込み中...</option>
+            </select>
             <input id="filterCredits" type="number" min="0" placeholder="最低取得単位">
             <div class="title-filter-group">
               <select id="filterTitle">
