@@ -929,9 +929,16 @@ textarea {
 
 .filters {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
+}
+
+.title-filter-group {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .student-card {
@@ -1485,6 +1492,10 @@ textarea {
   .form-grid,
   .filters {
     grid-template-columns: 1fr;
+  }
+
+  .title-filter-group {
+    grid-column: auto;
   }
 
   .topbar {

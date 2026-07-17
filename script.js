@@ -2399,16 +2399,21 @@ function studentMatchesSearchFilters(student) {
   const faculty = document.querySelector("#filterAffiliation")?.value.trim().toLowerCase() ?? "";
   const department = document.querySelector("#filterMajor")?.value.trim().toLowerCase() ?? "";
   const minCredits = Number(document.querySelector("#filterCredits")?.value || 0);
-  const minGpa = Number(document.querySelector("#filterGpa")?.value || 0);
+  const title = document.querySelector("#filterTitle")?.value ?? "";
+  const titleMode = document.querySelector("#filterTitleMode")?.value ?? "exact";
   const studentGrade = filterGradeAliases(student.grade);
-  const studentGpa = Number(student.gpa ?? 0);
 
   const matchesGrade = !grade || studentGrade === grade;
   const matchesFaculty = !faculty || String(student.faculty ?? "").toLowerCase().includes(faculty);
   const matchesDepartment = !department || String(student.department ?? "").toLowerCase().includes(department);
   const matchesCredits = Number(student.credits ?? 0) >= minCredits;
-  const matchesGpa = studentGpa >= minGpa;
-  return matchesGrade && matchesFaculty && matchesDepartment && matchesCredits && matchesGpa;
+  const hasGpa = student.gpa !== null && student.gpa !== undefined && student.gpa !== "" && Number.isFinite(Number(student.gpa));
+  const studentGpa = Number(student.gpa);
+  const titleMinimum = Number(title);
+  const matchesTitle = title === "" || (hasGpa && (titleMode === "above"
+    ? studentGpa >= titleMinimum
+    : studentGpa >= titleMinimum && (titleMinimum >= 4 || studentGpa < titleMinimum + 1)));
+  return matchesGrade && matchesFaculty && matchesDepartment && matchesCredits && matchesTitle;
 }
 
 function scheduleProfile(schedule) {
@@ -2505,6 +2510,19 @@ function getFilteredStudents() {
   ].filter(studentMatchesSearchFilters);
 }
 
+function studentGpaTitle(gpa) {
+  if (gpa === null || gpa === undefined || gpa === "" || !Number.isFinite(Number(gpa))) {
+    return "称号未設定";
+  }
+
+  const numericGpa = Number(gpa);
+  if (numericGpa >= 4) return "伝説の大学生";
+  if (numericGpa >= 3) return "完璧な大学生";
+  if (numericGpa >= 2) return "優秀な大学生";
+  if (numericGpa >= 1) return "平凡な大学生";
+  return "頑張れ大学生";
+}
+
 async function loadSharedScheduleStudentCache() {
   if (sharedScheduleStudentCacheLoaded || sharedScheduleStudentCacheLoading || !window.FirebaseSchedule?.hasFirebaseConfig?.()) {
     return;
@@ -2528,7 +2546,7 @@ async function loadSharedScheduleStudentCache() {
 }
 
 function studentCardHtml(student) {
-  const gpaText = student.gpa === null || student.gpa === undefined ? "-" : Number(student.gpa).toFixed(2);
+  const gpaTitle = studentGpaTitle(student.gpa);
   const sleepText = student.sleepHours === "-" || student.sleepHours === null || student.sleepHours === undefined ? "-" : `${student.sleepHours}時間`;
   const partTimeText = student.partTime ? partTimeLabel(student.partTime) : "-";
   return `
@@ -2536,7 +2554,7 @@ function studentCardHtml(student) {
       <h3>${escapeHtml(gradeLabel(student.grade))} / ${escapeHtml(programLabel(student.faculty, student.department))}</h3>
       <div class="student-meta">
         <span>${escapeHtml(student.credits)}単位</span>
-        <span>GPA ${escapeHtml(gpaText)}</span>
+        <span>${escapeHtml(gpaTitle)}</span>
         <span>睡眠 ${escapeHtml(sleepText)}</span>
         <span>アルバイト ${escapeHtml(partTimeText)}</span>
       </div>
@@ -4424,7 +4442,7 @@ function bindEvents() {
     }
   });
 
-  document.querySelectorAll("#filterGrade, #filterAffiliation, #filterMajor, #filterCredits, #filterGpa")
+  document.querySelectorAll("#filterGrade, #filterAffiliation, #filterMajor, #filterCredits, #filterTitle, #filterTitleMode")
     .forEach((input) => input.addEventListener("input", renderSearchResults));
 
   document.querySelector("#resultList")?.addEventListener("click", (event) => {

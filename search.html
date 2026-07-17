@@ -32,7 +32,7 @@
           <div class="panel-heading">
             <div>
               <h2>学生検索</h2>
-              <p>学年、所属、専攻、取得単位、GPAで学生データを絞り込みます。</p>
+              <p>学年、所属、専攻、取得単位、称号で学生データを絞り込みます。</p>
             </div>
           </div>
 
@@ -48,7 +48,20 @@
             <input id="filterAffiliation" type="search" placeholder="所属">
             <input id="filterMajor" type="search" placeholder="専攻">
             <input id="filterCredits" type="number" min="0" placeholder="最低取得単位">
-            <input id="filterGpa" type="number" min="0" max="4" step="0.1" placeholder="最低GPA">
+            <div class="title-filter-group">
+              <select id="filterTitle">
+                <option value="">すべての称号</option>
+                <option value="4">伝説の大学生</option>
+                <option value="3">完璧な大学生</option>
+                <option value="2">優秀な大学生</option>
+                <option value="1">平凡な大学生</option>
+                <option value="0">頑張れ大学生</option>
+              </select>
+              <select id="filterTitleMode" aria-label="称号の検索方法">
+                <option value="exact">その称号だけ</option>
+                <option value="above">その称号以上</option>
+              </select>
+            </div>
           </div>
 
           <div class="result-list" id="resultList"></div>
