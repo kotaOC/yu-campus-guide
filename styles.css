@@ -107,23 +107,22 @@ body.profile-locked .bottom-nav {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 900;
+  width: 96px;
+  height: 96px;
+  display: block;
+  object-fit: cover;
+  border-radius: 14px;
 }
 
 .brand p {
   margin: 0;
   font-weight: 900;
+  font-size: 1.9rem;
+  line-height: 1.2;
 }
 
 .brand small {
