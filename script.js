@@ -2728,7 +2728,7 @@ function renderSharedScheduleTimetable(schedule) {
 function renderSharedScheduleCard(schedule) {
   const classes = Array.isArray(schedule.classes) ? schedule.classes : [];
   const profile = scheduleProfile(schedule);
-  const gpaText = profile.gpa === null || profile.gpa === undefined || profile.gpa === "" ? "-" : Number(profile.gpa).toFixed(2);
+  const gpaTitle = studentGpaTitle(profile.gpa);
   const sleepText = profile.sleepHours === null || profile.sleepHours === undefined || profile.sleepHours === "" ? "-" : `${profile.sleepHours}時間`;
   const partTimeText = profile.partTime ? partTimeLabel(profile.partTime) : "-";
   const creditsText = Number(profile.credits || 0) || (schedule.totalCredits ?? 0);
@@ -2739,9 +2739,8 @@ function renderSharedScheduleCard(schedule) {
         <span>${escapeHtml(programLabel(profile.faculty || schedule.faculty || "", profile.department || schedule.department || ""))}</span>
       </header>
       <div class="student-meta">
-        <span>${escapeHtml(schedule.classCount ?? classes.length)}科目</span>
         <span>${escapeHtml(creditsText)}単位</span>
-        <span>GPA ${escapeHtml(gpaText)}</span>
+        <span>${escapeHtml(gpaTitle)}</span>
         <span>睡眠 ${escapeHtml(sleepText)}</span>
         <span>アルバイト ${escapeHtml(partTimeText)}</span>
       </div>
