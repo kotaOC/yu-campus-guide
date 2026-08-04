@@ -266,6 +266,15 @@ const assessmentFields = [
 ];
 const workloadOptions = ["少ない", "普通", "多い"];
 const unitDifficultyOptions = ["取りやすい", "やや取りやすい", "普通", "やや取りにくい", "取りにくい"];
+const courseColorOptions = [
+  ["red", "赤"],
+  ["orange", "オレンジ"],
+  ["yellow", "黄色"],
+  ["lime", "黄緑"],
+  ["cyan", "水色"],
+  ["purple", "薄紫"]
+];
+const courseColorKeys = new Set(courseColorOptions.map(([key]) => key));
 
 function defaultCourseInfo() {
   return {
@@ -275,7 +284,8 @@ function defaultCourseInfo() {
     },
     workload: "普通",
     unitDifficulty: "",
-    courseMemo: ""
+    courseMemo: "",
+    courseColor: "cyan"
   };
 }
 
@@ -292,7 +302,8 @@ function normalizeCourseInfo(item = {}) {
     },
     workload,
     unitDifficulty,
-    courseMemo: String(item.courseMemo ?? "")
+    courseMemo: String(item.courseMemo ?? ""),
+    courseColor: courseColorKeys.has(item.courseColor) ? item.courseColor : defaults.courseColor
   };
 }
 
@@ -307,6 +318,7 @@ function readCourseInfoForm() {
   const unitDifficulty = document.querySelector("#courseUnitDifficulty")?.value ?? info.unitDifficulty;
   info.unitDifficulty = unitDifficultyOptions.includes(unitDifficulty) ? unitDifficulty : "";
   info.courseMemo = document.querySelector("#courseMemo")?.value.trim() ?? "";
+  info.courseColor = document.querySelector(`[name="courseColor"]:checked`)?.value ?? info.courseColor;
   return info;
 }
 
@@ -325,6 +337,13 @@ function fillCourseInfoForm(item = {}) {
   if (unitDifficulty) unitDifficulty.value = info.unitDifficulty;
   const memo = document.querySelector("#courseMemo");
   if (memo) memo.value = info.courseMemo;
+  document.querySelectorAll(`[name="courseColor"]`).forEach((input) => {
+    input.checked = input.value === info.courseColor;
+  });
+}
+
+function courseColorClass(item = {}) {
+  return `course-color-${normalizeCourseInfo(item).courseColor}`;
 }
 
 function updateAssessmentInputState() {
@@ -956,10 +975,23 @@ function findClasses(day, period) {
   return state.classes
     .filter((item) => (
       item.day === day
-      && item.period === period
+      && classPeriods(item).includes(period)
       && classMatchesSchedule(item, grade, faculty, department, semester)
     ))
     .sort((a, b) => quarterSortValue(a.courseTerm) - quarterSortValue(b.courseTerm));
+}
+
+function classPeriods(item = {}) {
+  const itemPeriods = Array.isArray(item.periods) ? item.periods.filter(Boolean).map(String) : [];
+  return [...new Set(itemPeriods.length ? itemPeriods : [String(item.period ?? "")].filter(Boolean))];
+}
+
+function classPeriodLabel(item = {}) {
+  const itemPeriods = classPeriods(item);
+  if (itemPeriods.length <= 1) {
+    return itemPeriods[0] ?? "";
+  }
+  return `${itemPeriods[0]}～${itemPeriods.at(-1)}`;
 }
 
 function findClass(day, period) {
@@ -1213,6 +1245,16 @@ async function loadSyllabusCourses() {
       sources.map((item) => loadSyllabusSource(item.source, item.sourceKey))
     );
     syllabusCourses = courseGroups.flat();
+    let expandedSavedCourse = false;
+    state.classes.forEach((item) => {
+      if (item.kind === "special") return;
+      const course = syllabusCourses.find((candidate) => candidate.id === item.syllabusId && candidate.day === item.day);
+      if (!course || course.periods.length <= 1 || classPeriods(item).join(",") === course.periods.join(",")) return;
+      item.period = course.periods[0];
+      item.periods = [...course.periods];
+      expandedSavedCourse = true;
+    });
+    if (expandedSavedCourse) saveState();
     const commonCourses = syllabusCourses.filter((course) => course.sourceKey === "common");
     const selectedCourses = syllabusCourses.filter((course) => (
       course.sourceKey === "selected"
@@ -1803,7 +1845,7 @@ function renderCoursePickerResults(day, period, selectedId = "", query = "") {
   }
 
   const courses = day === "special"
-    ? filteredSpecialCourses(query)
+    ? filteredSpecialCourses(query, selectedId)
     : filteredCourses(day, period, query);
   list.innerHTML = courses.length
     ? courses.map((course) => `
@@ -1814,6 +1856,24 @@ function renderCoursePickerResults(day, period, selectedId = "", query = "") {
       </button>
     `).join("")
     : `<div class="course-picker-empty">該当科目なし</div>`;
+}
+
+function scrollSelectedCourseIntoView() {
+  window.requestAnimationFrame(() => {
+    const list = document.querySelector("#coursePickerList");
+    const selectedButton = [...(list?.querySelectorAll("[data-pick-course]") ?? [])]
+      .find((button) => button.getAttribute("aria-pressed") === "true");
+    if (!list || !selectedButton) {
+      return;
+    }
+
+    const listRect = list.getBoundingClientRect();
+    const buttonRect = selectedButton.getBoundingClientRect();
+    const centeredOffset = buttonRect.top
+      - listRect.top
+      - ((list.clientHeight - buttonRect.height) / 2);
+    list.scrollTop += centeredOffset;
+  });
 }
 
 function openCoursePicker(cell) {
@@ -1838,7 +1898,11 @@ function openCoursePicker(cell) {
   fillCourseInfoForm(findClass(day, period));
   modal.classList.add("is-visible");
   modal.setAttribute("aria-hidden", "false");
-  window.setTimeout(() => search.focus(), 0);
+  if (currentId) {
+    scrollSelectedCourseIntoView();
+  } else {
+    window.setTimeout(() => search.focus(), 0);
+  }
 }
 
 function openSpecialCoursePicker() {
@@ -1861,6 +1925,29 @@ function openSpecialCoursePicker() {
   modal.classList.add("is-visible");
   modal.setAttribute("aria-hidden", "false");
   window.setTimeout(() => search.focus(), 0);
+}
+
+function openSpecialCourseEditor(syllabusId) {
+  const modal = document.querySelector("#coursePickerModal");
+  const search = document.querySelector("#coursePickerSearch");
+  const title = document.querySelector("#coursePickerTitle");
+  const clearButton = document.querySelector("#coursePickerClear");
+  const item = specialClasses().find((course) => course.syllabusId === syllabusId);
+  if (!modal || !search || !title || !item) {
+    return;
+  }
+
+  modal.dataset.day = "special";
+  modal.dataset.period = "special";
+  modal.dataset.selectedCourse = syllabusId;
+  title.textContent = `${item.name}の情報を編集`;
+  search.value = "";
+  clearButton?.removeAttribute("hidden");
+  renderCoursePickerResults("special", "special", syllabusId);
+  fillCourseInfoForm(item);
+  modal.classList.add("is-visible");
+  modal.setAttribute("aria-hidden", "false");
+  scrollSelectedCourseIntoView();
 }
 
 function closeCoursePicker() {
@@ -1895,7 +1982,19 @@ function renderCoursePickerModal() {
           <button class="primary-button" id="coursePickerRegister" type="button" data-register-course>登録する</button>
         </div>
         <div class="course-info-form" id="courseInfoForm">
-          <h3>授業情報</h3>
+          <div class="course-info-heading">
+            <h3>授業情報</h3>
+            <fieldset class="course-color-picker" aria-label="科目の色">
+              <legend>科目の色</legend>
+              ${courseColorOptions.map(([key, label]) => `
+                <label title="${escapeHtml(label)}">
+                  <input type="radio" name="courseColor" value="${escapeHtml(key)}">
+                  <span class="course-color-dot course-color-${escapeHtml(key)}" aria-hidden="true"></span>
+                  <span class="sr-only">${escapeHtml(label)}</span>
+                </label>
+              `).join("")}
+            </fieldset>
+          </div>
           <div class="course-info-checks">
             <label class="course-info-check course-info-check-none">
               <input type="checkbox" data-assessment-field="${escapeHtml(noApplicableAssessmentField[0])}">
@@ -1932,27 +2031,39 @@ function renderCoursePickerModal() {
   `);
 }
 
-function renderSelectedCourse(items) {
+function renderSelectedCourse(items, displayedPeriod = "") {
   const classes = Array.isArray(items) ? items : (items?.name ? [items] : []);
   if (classes.length === 0) {
     return `<div class="slot-empty">科目を選択</div>`;
   }
 
-  return classes.map((item) => `
-    <div class="slot-course">
-      <strong>${escapeHtml(item.name)}</strong>
-      <span>${escapeHtml(item.teacher || "講師情報なし")}</span>
-      <small>${escapeHtml(termDetailLabel(item.courseTerm || item.term || item.semesterTerm || "unknown"))} / ${escapeHtml(item.credits || 0)}単位</small>
-      ${courseInfoSummaryHtml(item)}
-    </div>
-  `).join("");
+  return classes.map((item) => {
+    const itemPeriods = classPeriods(item);
+    const primaryPeriod = itemPeriods[0] ?? displayedPeriod;
+    if (itemPeriods.length > 1 && displayedPeriod !== primaryPeriod) {
+      return `
+        <div class="slot-course slot-course-continuation ${courseColorClass(item)}">
+          <strong>${escapeHtml(item.name)}</strong>
+          <small>${escapeHtml(primaryPeriod)}限に詳細表示（情報共有）</small>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="slot-course ${courseColorClass(item)}">
+        <strong>${escapeHtml(item.name)}</strong>
+        <span>${escapeHtml(item.teacher || "講師情報なし")}</span>
+        <small>${escapeHtml(termDetailLabel(item.courseTerm || item.term || item.semesterTerm || "unknown"))} / ${escapeHtml(item.credits || 0)}単位</small>
+        ${courseInfoSummaryHtml(item)}
+      </div>
+    `;
+  }).join("");
 }
 
-function filteredSpecialCourses(query = "") {
+function filteredSpecialCourses(query = "", selectedId = "") {
   const semester = selectedSemester();
-  const selectedIds = new Set(specialClasses().map((item) => item.syllabusId));
   return syllabusCourses
-    .filter((course) => matchesSpecialCourseTarget(course, semester) && !selectedIds.has(course.id))
+    .filter((course) => matchesSpecialCourseTarget(course, semester))
     .filter((course) => courseMatchesSearch(course, query))
     .sort((a, b) => a.name.localeCompare(b.name, "ja"));
 }
@@ -1977,13 +2088,16 @@ function renderSpecialCourseEditor() {
     <div class="special-course-list">
       ${selectedItems.length ? selectedItems.map((item) => `
         <div class="special-course-item">
-          <div class="slot-course">
+          <div class="slot-course ${courseColorClass(item)}">
             <strong>${escapeHtml(item.name)}</strong>
             <span>${escapeHtml(item.teacher || "講師情報なし")}</span>
             <small>${escapeHtml(termDetailLabel(item.courseTerm || "unknown"))} / ${escapeHtml(item.credits || 0)}単位</small>
             ${courseInfoSummaryHtml(item)}
           </div>
-          <button class="ghost-button" type="button" data-remove-special="${escapeHtml(item.syllabusId)}">削除</button>
+          <div class="special-course-actions">
+            <button class="ghost-button" type="button" data-edit-special="${escapeHtml(item.syllabusId)}">情報を編集</button>
+            <button class="ghost-button" type="button" data-remove-special="${escapeHtml(item.syllabusId)}">削除</button>
+          </div>
         </div>
       `).join("") : `<div class="slot-empty">未登録</div>`}
     </div>
@@ -2007,7 +2121,17 @@ function addSpecialCourse(syllabusId) {
     && classMatchesSchedule(item, grade, faculty, department, semester)
   ));
   if (alreadyExists) {
-    showToast("すでに登録されています");
+    const existingItem = state.classes.find((item) => (
+      item.kind === "special"
+      && item.syllabusId === course.id
+      && classMatchesSchedule(item, grade, faculty, department, semester)
+    ));
+    Object.assign(existingItem, readCourseInfoForm());
+    saveState();
+    renderHome();
+    renderSpecialCourseEditor();
+    updateScheduleDeleteStatus();
+    showToast("集中講義などの情報を更新しました");
     return;
   }
 
@@ -2078,7 +2202,7 @@ function renderTimetableEditor() {
           <button class="slot-course-button" type="button" data-open-course-picker>
             ${slotItems.length ? "追加・変更する" : "科目を選択"}
           </button>
-          ${renderSelectedCourse(slotItems)}
+          ${renderSelectedCourse(slotItems, period)}
         </div>
       `;
     }).join("");
@@ -2099,7 +2223,7 @@ function unregisterTimetableCourse(day, period, syllabusId = "") {
 
   state.classes = state.classes.filter((item) => {
     const sameSlot = item.day === day
-      && item.period === period
+      && classPeriods(item).includes(period)
       && classMatchesSchedule(item, grade, faculty, department, semester);
     if (!sameSlot) {
       return true;
@@ -2131,7 +2255,7 @@ function saveTimetableSlot(cell, syllabusId = "") {
   if (!course) {
     state.classes = state.classes.filter((item) => !(
       item.day === day
-      && item.period === period
+      && classPeriods(item).includes(period)
       && classMatchesSchedule(item, grade, faculty, department, semester)
     ));
     saveState();
@@ -2144,9 +2268,10 @@ function saveTimetableSlot(cell, syllabusId = "") {
 
   const selectedKey = quarterKey(course.term);
   const selectedIsQuarter = isQuarterTerm(course.term);
-  const index = state.classes.findIndex((item) => (
+  const targetPeriods = course.periods?.length ? course.periods.map(String) : [period];
+  const existingItem = state.classes.find((item) => (
     item.day === day
-    && item.period === period
+    && item.syllabusId === course.id
     && classMatchesSchedule(item, grade, faculty, department, semester)
     && (
       !selectedIsQuarter
@@ -2155,25 +2280,20 @@ function saveTimetableSlot(cell, syllabusId = "") {
     )
   ));
 
-  if (selectedIsQuarter) {
-    state.classes = state.classes.filter((item, itemIndex) => !(
-      itemIndex !== index
-      && item.day === day
-      && item.period === period
-      && classMatchesSchedule(item, grade, faculty, department, semester)
-      && !isQuarterTerm(item.courseTerm)
-    ));
-  } else {
-    state.classes = state.classes.filter((item, itemIndex) => !(
-      itemIndex !== index
-      && item.day === day
-      && item.period === period
-      && classMatchesSchedule(item, grade, faculty, department, semester)
-    ));
-  }
+  state.classes = state.classes.filter((item) => {
+    const overlapsTarget = item.day === day
+      && classPeriods(item).some((itemPeriod) => targetPeriods.includes(itemPeriod))
+      && classMatchesSchedule(item, grade, faculty, department, semester);
+    if (!overlapsTarget) {
+      return true;
+    }
+    return selectedIsQuarter
+      && isQuarterTerm(item.courseTerm)
+      && quarterKey(item.courseTerm) !== selectedKey;
+  });
 
   const item = {
-    id: index >= 0 && state.classes[index] ? state.classes[index].id : createId(day, `${period}-${course.id}`, grade, faculty, department, semester),
+    id: existingItem?.id ?? createId(day, `${targetPeriods.join("-")}-${course.id}`, grade, faculty, department, semester),
     syllabusId: course.id,
     name: course.name,
     teacher: course.teacher,
@@ -2182,18 +2302,15 @@ function saveTimetableSlot(cell, syllabusId = "") {
     faculty,
     department,
     semester,
-    period,
+    period: targetPeriods[0],
+    periods: targetPeriods,
     credits: course.credits,
     courseTerm: course.term,
     termLabel: termDetailLabel(course.term),
     ...courseInfo
   };
 
-  if (index >= 0 && state.classes[index]) {
-    state.classes[index] = item;
-  } else {
-    state.classes.push(item);
-  }
+  state.classes.push(item);
 
   saveState();
   renderHome();
@@ -2557,11 +2674,11 @@ function studentGpaTitle(gpa) {
   }
 
   const numericGpa = Number(gpa);
-  if (numericGpa >= 4) return "伝説の大学生";
-  if (numericGpa >= 3) return "完璧な大学生";
-  if (numericGpa >= 2) return "優秀な大学生";
-  if (numericGpa >= 1) return "平凡な大学生";
-  return "頑張れ大学生";
+  if (numericGpa >= 4) return "伝説の山大生";
+  if (numericGpa >= 3) return "完璧な山大生";
+  if (numericGpa >= 2) return "優秀な山大生";
+  if (numericGpa >= 1) return "平凡な山大生";
+  return "頑張れ山大生";
 }
 
 async function loadSharedScheduleStudentCache() {
@@ -2661,7 +2778,8 @@ function sharedSchedulePayload() {
       teacher: item.teacher ?? "",
       day: item.day ?? "",
       dayLabel: dayLabels[item.day] ?? item.day ?? "",
-      period: item.period ?? "",
+      period: classPeriodLabel(item),
+      periods: classPeriods(item),
       credits: Number(item.credits || 0),
       kind: item.kind ?? "regular",
       courseTerm: item.courseTerm ?? "unknown",
@@ -2671,20 +2789,26 @@ function sharedSchedulePayload() {
   };
 }
 
-function scheduleCellHtml(items) {
+function scheduleCellHtml(items, displayedPeriod = "") {
   const classes = Array.isArray(items) ? items : (items ? [items] : []);
   if (classes.length === 0) {
     return `<div class="shared-timetable-empty">-</div>`;
   }
 
-  return classes.map((item) => `
-    <div class="shared-timetable-course">
+  return classes.map((item) => {
+    const primaryPeriod = classPeriods(item)[0] ?? displayedPeriod;
+    const continuation = classPeriods(item).length > 1 && displayedPeriod !== primaryPeriod;
+    return `
+    <div class="shared-timetable-course ${courseColorClass(item)}${continuation ? " shared-timetable-continuation" : ""}">
       <strong>${escapeHtml(item.name || "科目名なし")}</strong>
-      <span>${escapeHtml(item.teacher || "講師情報なし")}</span>
-      <small>${escapeHtml(item.termLabel || termDetailLabel(item.courseTerm || "unknown"))} / ${escapeHtml(item.credits || 0)}単位</small>
-      ${courseInfoSummaryHtml(item)}
+      ${continuation ? `<small>${escapeHtml(primaryPeriod)}限に詳細表示（情報共有）</small>` : `
+        <span>${escapeHtml(item.teacher || "講師情報なし")}</span>
+        <small>${escapeHtml(item.termLabel || termDetailLabel(item.courseTerm || "unknown"))} / ${escapeHtml(item.credits || 0)}単位</small>
+        ${courseInfoSummaryHtml(item)}
+      `}
     </div>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function renderSharedScheduleTimetable(schedule) {
@@ -2698,9 +2822,9 @@ function renderSharedScheduleTimetable(schedule) {
   const rows = periods.map((period) => {
     const cells = days.map((day) => {
       const items = regularClasses
-        .filter((candidate) => candidate.day === day && String(candidate.period) === String(period))
+        .filter((candidate) => candidate.day === day && classPeriods(candidate).includes(String(period)))
         .sort((a, b) => quarterSortValue(a.courseTerm) - quarterSortValue(b.courseTerm));
-      return `<div class="shared-slot-cell">${scheduleCellHtml(items)}</div>`;
+      return `<div class="shared-slot-cell">${scheduleCellHtml(items, period)}</div>`;
     }).join("");
     return `<div class="shared-period-head">${escapeHtml(period)}限</div>${cells}`;
   }).join("");
@@ -3468,7 +3592,8 @@ async function buildAiContext(question, history = aiConversationHistory) {
           teacher: item.teacher ?? "",
           day: item.day,
           dayLabel: dayLabels[item.day] ?? item.day,
-          period: item.period ?? "",
+          period: classPeriodLabel(item),
+          periods: classPeriods(item),
           credits: Number(item.credits || 0),
           term: item.courseTerm || item.term || item.semesterTerm || "unknown",
           termLabel: item.termLabel || termDetailLabel(item.courseTerm || item.term || item.semesterTerm || "unknown"),
@@ -4178,6 +4303,10 @@ function readGeminiApiKey() {
   return String(window.GEMINI_CONFIG?.apiKey ?? "").trim();
 }
 
+function readGeminiModel() {
+  return String(window.GEMINI_CONFIG?.model ?? "").trim();
+}
+
 function extractGeminiAnswer(payload) {
   return String(
     payload?.output_text
@@ -4189,6 +4318,7 @@ function extractGeminiAnswer(payload) {
 
 async function requestAiAnswer(question, history = aiConversationHistory, context = null) {
   const apiKey = readGeminiApiKey();
+  const model = readGeminiModel();
   if (!apiKey || apiKey === "YOUR_GEMINI_API_KEY") {
     throw new Error("Gemini APIキーが設定されていません。gemini-config.js にAPIキーを入力してください。");
   }
@@ -4202,7 +4332,7 @@ async function requestAiAnswer(question, history = aiConversationHistory, contex
       "x-goog-api-key": apiKey
     },
     body: JSON.stringify({
-      model: "gemini-3.5-flash",
+      model,
       input: buildGeminiPrompt(aiContext)
     })
   });
@@ -4328,6 +4458,10 @@ function bindEvents() {
     if (pickButton) {
       const pickedCourse = pickButton.dataset.pickCourse ?? "";
       modal.dataset.selectedCourse = modal.dataset.selectedCourse === pickedCourse ? "" : pickedCourse;
+      if (day === "special") {
+        const registeredItem = specialClasses().find((item) => item.syllabusId === modal.dataset.selectedCourse);
+        fillCourseInfoForm(registeredItem);
+      }
       renderCoursePickerResults(day, period, modal.dataset.selectedCourse, document.querySelector("#coursePickerSearch")?.value ?? "");
       return;
     }
@@ -4371,7 +4505,13 @@ function bindEvents() {
       return;
     }
 
-    const syllabusId = event.target.dataset.removeSpecial;
+    const editButton = event.target.closest("[data-edit-special]");
+    if (editButton) {
+      openSpecialCourseEditor(editButton.dataset.editSpecial ?? "");
+      return;
+    }
+
+    const syllabusId = event.target.closest("[data-remove-special]")?.dataset.removeSpecial;
     if (syllabusId) {
       removeSpecialCourse(syllabusId);
     }

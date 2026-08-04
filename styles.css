@@ -566,6 +566,11 @@ textarea {
   background: #fff;
 }
 
+.slot-course {
+  border-color: #bfdbfe;
+  background: #f3f7ff;
+}
+
 .slot-course strong,
 .slot-course span,
 .slot-course small {
@@ -587,6 +592,16 @@ textarea {
 .slot-course small {
   color: #1d4ed8;
   font-weight: 900;
+}
+
+.slot-course-continuation {
+  min-height: 0;
+  gap: 4px;
+  background: #e8f0ff;
+}
+
+.slot-course-continuation small {
+  color: var(--muted);
 }
 
 .course-picker-modal {
@@ -757,6 +772,74 @@ textarea {
   font-size: 1rem;
 }
 
+.course-info-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.course-color-picker {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.course-color-picker legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.course-color-picker label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.course-color-picker input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.course-color-dot {
+  width: 23px;
+  height: 23px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--course-accent);
+  box-shadow: 0 0 0 1px #cbd5e1;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.course-color-picker label:hover .course-color-dot {
+  transform: scale(1.1);
+}
+
+.course-color-picker input:focus-visible + .course-color-dot,
+.course-color-picker input:checked + .course-color-dot {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #334155;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .course-info-checks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -842,6 +925,54 @@ textarea {
   line-height: 1.5;
 }
 
+.course-color-red {
+  --course-bg-start: #fbcaca;
+  --course-bg-end: #fff7f7;
+  --course-border: #f5b8b8;
+  --course-accent: #ef4444;
+}
+
+.course-color-orange {
+  --course-bg-start: #fed7aa;
+  --course-bg-end: #fff9f1;
+  --course-border: #fdc98d;
+  --course-accent: #f59e0b;
+}
+
+.course-color-yellow {
+  --course-bg-start: #f8e991;
+  --course-bg-end: #fffdf0;
+  --course-border: #eadb78;
+  --course-accent: #eab308;
+}
+
+.course-color-lime {
+  --course-bg-start: #d5efaa;
+  --course-bg-end: #f9fff0;
+  --course-border: #bddd86;
+  --course-accent: #84cc16;
+}
+
+.course-color-cyan {
+  --course-bg-start: #bcebf5;
+  --course-bg-end: #f3fcff;
+  --course-border: #9ddaea;
+  --course-accent: #06b6d4;
+}
+
+.course-color-purple {
+  --course-bg-start: #ddcff7;
+  --course-bg-end: #fbf8ff;
+  --course-border: #ccb7ee;
+  --course-accent: #a78bfa;
+}
+
+.slot-course[class*="course-color-"],
+.shared-timetable-course[class*="course-color-"] {
+  border-color: var(--course-border);
+  background: linear-gradient(to bottom left, var(--course-bg-start), var(--course-bg-end));
+}
+
 .schedule-delete-dialog {
   grid-template-rows: auto minmax(0, 1fr);
 }
@@ -897,6 +1028,12 @@ textarea {
   background: #fbfcff;
 }
 
+.special-course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .special-course-heading h3 {
   margin-bottom: 6px;
 }
@@ -921,7 +1058,7 @@ textarea {
 
 .special-course-item {
   display: grid;
-  grid-template-columns: minmax(390px, 1fr) auto auto;
+  grid-template-columns: minmax(390px, 1fr) auto;
   gap: 10px;
   align-items: center;
 }
@@ -1388,6 +1525,15 @@ textarea {
 .shared-timetable-course small {
   color: #1d4ed8;
   font-weight: 900;
+}
+
+.shared-timetable-course[class*="course-color-"] {
+  border-color: var(--course-border);
+  background: linear-gradient(to bottom left, var(--course-bg-start), var(--course-bg-end));
+}
+
+.shared-timetable-continuation {
+  min-height: 0;
 }
 
 .shared-special-block {
